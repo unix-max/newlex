@@ -10,6 +10,7 @@ import {mergeRegister} from '@lexical/utils';
 import {
   $getSelection,
   $isRangeSelection,
+  $insertNodes,
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_LOW,
@@ -21,6 +22,7 @@ import {
 } from 'lexical';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import styles from './ToolbarPlugin.module.css';
+import { $createMyTagNode } from '../../nodes/MyTagNode';
 
 function Divider() {
   return <div className={styles.divider} />;
@@ -83,6 +85,13 @@ export default function ToolbarPlugin() {
       ),
     );
   }, [editor, $updateToolbar]);
+
+  const onAddTag = () => {
+    editor.update(() => {
+      const node = $createMyTagNode("Привет", "aaa");
+      $insertNodes([node]);
+    });
+  };
 
   return (
     <div className={styles.toolbar} ref={toolbarRef}>
@@ -165,6 +174,15 @@ export default function ToolbarPlugin() {
       <button
         onClick={() => {
           editor.dispatchCommand(FORMAT_ELEMENT_COMMAND, 'justify');
+        }}
+        className={styles.tbItem}
+        aria-label="Justify Align">
+        <i className={`${styles.format} ${styles['justify-align']}`} />
+      </button>{' '}
+      <Divider />
+      <button
+        onClick={() => {
+          onAddTag()
         }}
         className={styles.tbItem}
         aria-label="Justify Align">

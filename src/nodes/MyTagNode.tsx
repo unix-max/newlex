@@ -8,47 +8,55 @@ export type SerializedMyNode = Spread<
   SerializedTextNode
 >;
 
-export class MyNode extends TextNode {
+export class MyTagNode extends TextNode {
 	__uniId: string;
   
   $config() {
-    return this.config('mynode', {extends: TextNode});
+    return this.config('mytagnode', {extends: TextNode});
   }
   
-  constructor(uniId: string = '', key?: NodeKey) {
-    super(key);
+  constructor(text: string = '', uniId: string = '', key?: NodeKey) {
+    super(text, key);
     this.__uniId = uniId;
   }
   
   static getType(): string {
     return 'mynode';
   }
-	static clone(node: MyNode): MyNode {
+	static clone(node: MyTagNode): MyTagNode {
     // If any state needs to be set after construction, it should be
     // done by overriding the `afterCloneFrom` instance method.
-    return new MyNode(node.__uniId, node.__key);
+    return new MyTagNode(node.__text, node.__uniId, node.__key);
   }
-	static importJSON(serializedNode: SerializedMyNode): MyNode {
-    return $createMyNode(serializedNode.uniId);
+	static importJSON(serializedNode: SerializedMyNode): MyTagNode {
+    return $createMyTagNode(serializedNode.text, serializedNode.uniId);
   }
 
   exportJSON(): SerializedMyNode {
     return {
-      ...super.exportJSON(),
       uniId: this.__uniId,
+      ...super.exportJSON(),
+      
     };
   }
 	 createDOM(_config: EditorConfig): HTMLElement {
     const dom = document.createElement('span');
-    dom.className = 'emoji-node';
-    //dom.style.backgroundImage = `url('${BASE_EMOJI_URI}/${this.__unifiedID}.png')`;
+    dom.className = 'mynode';
+     dom.style.background = "#f4f4f4";
+    dom.style.padding = "4px 8px";
+    dom.style.borderRadius = "18px";
+    dom.style.border = "2px solid #aaa";
+    dom.style.fontSize = "14px";
     dom.innerText = this.__text;
     return dom;
   }
+   updateDOM(): boolean {
+    return false;
+  }
 }
 
-export function $createMyNode(uniId: string): MyNode {
-  const node = new MyNode(uniId)
+export function $createMyTagNode(text: string, uniId: string): MyTagNode {
+  const node = new MyTagNode(text, uniId)
     // In token mode node can be navigated through character-by-character,
     // but are deleted as a single entity (not invdividually by character).
     // This also forces Lexical to create adjacent TextNode on user input instead of
@@ -57,8 +65,8 @@ export function $createMyNode(uniId: string): MyNode {
 
   return node;
 }
-export function $isMyNode(
+export function $isMyTagNode(
   node: LexicalNode | null | undefined,
-): node is MyNode {
-  return node instanceof MyNode;
+): node is MyTagNode {
+  return node instanceof MyTagNode;
 }

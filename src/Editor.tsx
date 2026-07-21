@@ -9,7 +9,7 @@ import {HistoryPlugin} from '@lexical/react/LexicalHistoryPlugin';
 import {LexicalErrorBoundary} from '@lexical/react/LexicalErrorBoundary';
 import { ParagraphNode, TextNode } from 'lexical';
 import TreeViewPlugin from './plugins/TreeViewPlugin/TreeViewPlugin';
-import { MyNode } from './nodes/MyNode';
+import { MyTagNode } from './nodes/MyTagNode';
 import EdTheme from'./themes/EdTheme'
 import styles from './editor.module.css'
 
@@ -23,7 +23,7 @@ function onError(error: Error) {
 }
 const initialConfig = {
   namespace: 'MyEditor',
-  nodes: [ParagraphNode, TextNode, MyNode],
+  nodes: [ParagraphNode, TextNode, MyTagNode],
   theme: EdTheme,
   onError,
  };
