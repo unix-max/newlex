@@ -8,9 +8,11 @@
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext';
 import {mergeRegister} from '@lexical/utils';
 import {
+  type LexicalCommand,
   $getSelection,
   $isRangeSelection,
   $insertNodes,
+  createCommand,
   CAN_REDO_COMMAND,
   CAN_UNDO_COMMAND,
   COMMAND_PRIORITY_LOW,
@@ -22,11 +24,14 @@ import {
 } from 'lexical';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import styles from './ToolbarPlugin.module.css';
+
 import { $createMyTagNode } from '../../nodes/MyTagNode';
 
 function Divider() {
   return <div className={styles.divider} />;
 }
+const INSERT_MY_TAG_NODE: LexicalCommand<string> = createCommand('INSERT_MY_TAG_NODE');
+
 
 export default function ToolbarPlugin() {
   const [editor] = useLexicalComposerContext();
@@ -60,6 +65,19 @@ export default function ToolbarPlugin() {
         );
       }),
       editor.registerCommand(
+        INSERT_MY_TAG_NODE,
+        (_payload, _newEditor) => {
+            console.log(_payload)
+          _newEditor.update(() => {
+            const node = $createMyTagNode("Привет", _payload);
+            $insertNodes([node]);
+            console.log(_newEditor.getEditorState().toJSON());
+          });
+          return false;
+        },
+        COMMAND_PRIORITY_LOW,
+      ),
+      editor.registerCommand(
         SELECTION_CHANGE_COMMAND,
         (_payload, _newEditor) => {
           $updateToolbar();
@@ -86,13 +104,7 @@ export default function ToolbarPlugin() {
     );
   }, [editor, $updateToolbar]);
 
-  const onAddTag = () => {
-    editor.update(() => {
-      const node = $createMyTagNode("Привет", "aaa");
-      $insertNodes([node]);
-    });
-  };
-
+  
   return (
     <div className={styles.toolbar} ref={toolbarRef}>
       <button
@@ -182,7 +194,7 @@ export default function ToolbarPlugin() {
       <Divider />
       <button
         onClick={() => {
-          onAddTag()
+          editor.dispatchCommand(INSERT_MY_TAG_NODE, 'red');
         }}
         className={styles.tbItem}
         aria-label="Justify Align">

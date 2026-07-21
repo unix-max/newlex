@@ -9,7 +9,7 @@
 import type {EditorThemeClasses} from 'lexical';
 
 import styles from './EdTheme.module.css';
-console.log(styles)
+//console.log(styles)
 
 const theme: EditorThemeClasses = {
   autocomplete: styles.EdTheme_autocomplete,

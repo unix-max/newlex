@@ -1,23 +1,23 @@
-import type { NodeKey, SerializedTextNode, LexicalNode, Spread, EditorConfig,} from 'lexical';
+import type { NodeKey, SerializedTextNode, LexicalUpdateJSON, LexicalNode, Spread, EditorConfig,} from 'lexical';
 import { TextNode } from 'lexical';
 
-export type SerializedMyNode = Spread<
+export type SerializedMyTagNode = Spread<
   {
-    uniId: string;
+    color: string;
   },
   SerializedTextNode
 >;
 
 export class MyTagNode extends TextNode {
-	__uniId: string;
+	__color: string;
   
   $config() {
     return this.config('mytagnode', {extends: TextNode});
   }
   
-  constructor(text: string = '', uniId: string = '', key?: NodeKey) {
+  constructor(text: string = '', color: string = '', key?: NodeKey) {
     super(text, key);
-    this.__uniId = uniId;
+    this.__color = color;
   }
   
   static getType(): string {
@@ -26,15 +26,23 @@ export class MyTagNode extends TextNode {
 	static clone(node: MyTagNode): MyTagNode {
     // If any state needs to be set after construction, it should be
     // done by overriding the `afterCloneFrom` instance method.
-    return new MyTagNode(node.__text, node.__uniId, node.__key);
+    return new MyTagNode(node.__text, node.__color, node.__key);
   }
-	static importJSON(serializedNode: SerializedMyNode): MyTagNode {
-    return $createMyTagNode(serializedNode.text, serializedNode.uniId);
+	static importJSON(serializedNode: SerializedMyTagNode): MyTagNode {
+    return $createMyTagNode(serializedNode.text).updateFromJSON(serializedNode);
+  }
+  updateFromJSON(
+    serializedNode: LexicalUpdateJSON<SerializedMyTagNode>,
+  ): this {
+    const self = super.updateFromJSON(serializedNode);
+    return typeof serializedNode.color === 'string'
+      ? self.setColor(serializedNode.color)
+      : self;
   }
 
-  exportJSON(): SerializedMyNode {
+  exportJSON(): SerializedMyTagNode {
     return {
-      uniId: this.__uniId,
+      color: this.__color,
       ...super.exportJSON(),
       
     };
@@ -47,16 +55,33 @@ export class MyTagNode extends TextNode {
     dom.style.borderRadius = "18px";
     dom.style.border = "2px solid #aaa";
     dom.style.fontSize = "14px";
+    dom.style.color = this.__color;
     dom.innerText = this.__text;
     return dom;
   }
    updateDOM(): boolean {
     return false;
   }
+   setColor(color: string): this {
+    // getWritable() creates a clone of the node
+    // if needed, to ensure we don't try and mutate
+    // a stale version of this node.
+    const self = this.getWritable();
+    self.__color = color;
+    return self;
+  }
+
+  getColor(): string {
+    // getLatest() ensures we are getting the most
+    // up-to-date value from the EditorState.
+    const self = this.getLatest();
+    return self.__color;
+  }
 }
 
-export function $createMyTagNode(text: string, uniId: string): MyTagNode {
-  const node = new MyTagNode(text, uniId)
+
+export function $createMyTagNode(text: string, color?: string): MyTagNode {
+  const node = new MyTagNode(text, color)
     // In token mode node can be navigated through character-by-character,
     // but are deleted as a single entity (not invdividually by character).
     // This also forces Lexical to create adjacent TextNode on user input instead of
