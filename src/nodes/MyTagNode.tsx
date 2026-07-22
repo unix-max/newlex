@@ -21,7 +21,7 @@ export class MyTagNode extends TextNode {
   }
   
   static getType(): string {
-    return 'mynode';
+    return 'mytagnode';
   }
 	static clone(node: MyTagNode): MyTagNode {
     // If any state needs to be set after construction, it should be
