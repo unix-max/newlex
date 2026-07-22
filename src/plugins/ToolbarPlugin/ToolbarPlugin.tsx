@@ -26,6 +26,7 @@ import {useCallback, useEffect, useRef, useState} from 'react';
 import styles from './ToolbarPlugin.module.css';
 
 import { $createMyTagNode } from '../../nodes/MyTagNode';
+import { $createTestReactNode } from '@/nodes/TestReactNode'
 
 function Divider() {
   return <div className={styles.divider} />;
@@ -104,6 +105,18 @@ export default function ToolbarPlugin() {
     );
   }, [editor, $updateToolbar]);
 
+   const onAddQuestion = () => {
+    editor.update(() => {
+      const node = $createTestReactNode({
+        question: "What?",
+        options: [
+          { id: "1", text: "Option 1" },
+          { id: "2", text: "Option 2" },
+        ],
+      });
+      $insertNodes([node]);
+    });
+  };
   
   return (
     <div className={styles.toolbar} ref={toolbarRef}>
@@ -200,6 +213,13 @@ export default function ToolbarPlugin() {
         aria-label="Justify Align">
         <i className={`${styles.format} ${styles['justify-align']}`} />
       </button>{' '}
+      <button
+        onClick={onAddQuestion}
+        className={styles.tbItem}
+        aria-label="Justify Align">
+        <i className={`${styles.format} ${styles['justify-align']}`} />
+      </button>{' '}
+
     </div>
   );
 }

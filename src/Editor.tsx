@@ -10,6 +10,7 @@ import {LexicalErrorBoundary} from '@lexical/react/LexicalErrorBoundary';
 import { ParagraphNode, TextNode } from 'lexical';
 import TreeViewPlugin from './plugins/TreeViewPlugin/TreeViewPlugin';
 import { MyTagNode } from './nodes/MyTagNode';
+import { TestReactNode } from '@/nodes/TestReactNode'
 import EdTheme from'./themes/EdTheme'
 import styles from './editor.module.css'
 
@@ -23,7 +24,7 @@ function onError(error: Error) {
 }
 const initialConfig = {
   namespace: 'MyEditor',
-  nodes: [ParagraphNode, TextNode, MyTagNode],
+  nodes: [ParagraphNode, TextNode, MyTagNode, TestReactNode ],
   theme: EdTheme,
   onError,
  };

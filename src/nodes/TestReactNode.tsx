@@ -1,7 +1,9 @@
-import type { NodeKey, SerializedLexicalNode, LexicalNode, Spread, EditorConfig,} from 'lexical';
-import { DecoratorNode } from 'lexical';
+import type { NodeKey, SerializedLexicalNode, LexicalNode, Spread,  EditorConfig,} from 'lexical';
+import { DecoratorNode,  } from 'lexical';
+import { Question } from '@/components/questions';
 import type { ReactNode } from 'react';
 import type {Option} from '@/types'
+import { v4 as uuid } from "uuid";
 
 export type SerializedTestReactNode = Spread<
   {
@@ -55,7 +57,44 @@ export class TestReactNode extends DecoratorNode<ReactNode> {
    updateDOM(): boolean {
     return false;
   }
-  
+    setQuestionText(text: string) {
+    const self = this.getWritable();
+    self.__question = text;
+  }
+ decorate( ): ReactNode {
+    return (
+      <Question
+        answer={this.__answer}
+        question={this.__question}
+        options={this.__options}
+        nodeKey={this.getKey()}
+      />
+    );
+  }
+  setQuestionAnswer(id: string) {
+    const self = this.getWritable();
+    self.__answer = id;
+  }
+
+  addOption() {
+    const self = this.getWritable();
+    self.__options = [...self.__options, { id: uuid(), text: "" }];
+  }
+
+  deleteOption(optionToDelete: Option) {
+    const self = this.getWritable();
+    self.__options = self.__options.filter(
+      (option) => option !== optionToDelete
+    );
+  }
+
+  setOptionText(concernedOption: Option, text: string) {
+    const self = this.getWritable();
+    self.__options = self.__options.map((option) =>
+      option === concernedOption ? { ...option, text } : option
+    );
+  }
+
 }
 
 
@@ -63,7 +102,7 @@ export function $createTestReactNode(params: {question: string, options: Option[
   return new TestReactNode(params);
     
 }
-export function $isMyTagNode(
+export function $isTestReactNode(
   node: LexicalNode | null | undefined,
 ): node is TestReactNode {
   return node instanceof TestReactNode;
