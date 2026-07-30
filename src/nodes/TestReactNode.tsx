@@ -2,6 +2,7 @@ import type { NodeKey, SerializedLexicalNode, LexicalNode, Spread,  EditorConfig
 import { DecoratorNode,  } from 'lexical';
 //import { Question } from '@/components/questions';
 import { Counter } from '@/components/Counter';
+import { nanoid } from 'nanoid'
 import type { ReactNode } from 'react';
 import type {Option} from '@/types'
 
@@ -54,19 +55,24 @@ export class TestReactNode extends DecoratorNode<ReactNode> {
     const dom = document.createElement('div');
     dom.className = 'testreactnode';
     dom.style.width='400px';
+  
     dom.style.border = "2px solid green";
     return dom;
   }
-   updateDOM(): boolean {
+  updateDOM(): boolean {
     return false;
   }
-    setQuestionText(text: string) {
+  setQuestionText(text: string) {
     const self = this.getWritable();
     self.__question = text;
   }
- decorate( ): ReactNode {
+  decorate( ): ReactNode {
     return (
-      <Counter
+      <Counter 
+        answer={this.__answer}
+        question={this.__question}
+        options={this.__options}
+        nodeKey={this.getKey()}
        
       />
     );
@@ -77,8 +83,8 @@ export class TestReactNode extends DecoratorNode<ReactNode> {
   }
 
   addOption() {
-   // const self = this.getWritable();
-    //self.__options = [...self.__options, {  text: "" }];
+    const self = this.getWritable();
+    self.__options = [...self.__options, {  text: "" , id: nanoid()}];
   }
 
   deleteOption(optionToDelete: Option) {
