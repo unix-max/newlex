@@ -22,6 +22,8 @@ import {
   SELECTION_CHANGE_COMMAND,
   UNDO_COMMAND,
 } from 'lexical';
+import { INSERT_TABLE_COMMAND } from '@lexical/table';
+import { IconTablePlus } from '@tabler/icons-react';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import styles from './ToolbarPlugin.module.css';
 
@@ -105,7 +107,7 @@ export default function ToolbarPlugin() {
     );
   }, [editor, $updateToolbar]);
 
-   const onAddQuestion = () => {
+  const onAddQuestion = () => {
     editor.update(() => {
       const node = $createTestReactNode({
         question: "What?",
@@ -117,7 +119,7 @@ export default function ToolbarPlugin() {
       $insertNodes([node]);
     });
   };
-  
+   
   return (
     <div className={styles.toolbar} ref={toolbarRef}>
       <button
@@ -219,7 +221,13 @@ export default function ToolbarPlugin() {
         aria-label="Justify Align">
         <i className={`${styles.format} ${styles['justify-align']}`} />
       </button>{' '}
-
+        <Divider />
+      <button
+        onClick={() => editor.dispatchCommand(INSERT_TABLE_COMMAND, { columns: String(3), includeHeaders: true, rows: String(3)})}
+        className={styles.tbItem}
+        aria-label="Insert table">
+          <IconTablePlus stroke={1.5} size={20}/>
+      </button>
     </div>
   );
 }

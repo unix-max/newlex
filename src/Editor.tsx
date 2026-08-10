@@ -1,5 +1,5 @@
 // import {$getRoot, $getSelection} from 'lexical';
-// import {useEffect} from 'react';
+import {useState} from 'react';
 import ToolbarPlugin from './plugins/ToolbarPlugin/ToolbarPlugin';
 import {AutoFocusPlugin} from '@lexical/react/LexicalAutoFocusPlugin';
 import {LexicalComposer} from '@lexical/react/LexicalComposer';
@@ -8,9 +8,13 @@ import {ContentEditable} from '@lexical/react/LexicalContentEditable';
 import {HistoryPlugin} from '@lexical/react/LexicalHistoryPlugin';
 import {LexicalErrorBoundary} from '@lexical/react/LexicalErrorBoundary';
 import { ParagraphNode, TextNode } from 'lexical';
-import TreeViewPlugin from './plugins/TreeViewPlugin/TreeViewPlugin';
+//import TreeViewPlugin from './plugins/TreeViewPlugin/TreeViewPlugin';
 import { MyTagNode } from './nodes/MyTagNode';
 import { TestReactNode } from '@/nodes/TestReactNode'
+import {TablePlugin} from '@lexical/react/LexicalTablePlugin';
+import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
+import TableCellResizer from './plugins/TableCellResizer';
+import TableCellActionMenuPlugin from './plugins/TableActionMenuPlugin';
 import EdTheme from'./themes/EdTheme'
 import styles from './editor.module.css'
 
@@ -24,12 +28,19 @@ function onError(error: Error) {
 }
 const initialConfig = {
   namespace: 'MyEditor',
-  nodes: [ParagraphNode, TextNode, MyTagNode, TestReactNode ],
+  nodes: [ParagraphNode, TextNode, MyTagNode, TestReactNode, TableNode, TableRowNode, TableCellNode ],
   theme: EdTheme,
   onError,
  };
 
 export function Editor() {
+  const [floatingAnchorElem, setFloatingAnchorElem] = useState<HTMLDivElement | null>(null);
+  
+  const onRef = (_floatingAnchorElem: HTMLDivElement) => {
+    if (_floatingAnchorElem !== null) {
+      setFloatingAnchorElem(_floatingAnchorElem);
+    }
+  };
 
   return (
     <LexicalComposer initialConfig={initialConfig}>
@@ -37,18 +48,32 @@ export function Editor() {
         <ToolbarPlugin />
         <div className={styles.EdInner}>
           <RichTextPlugin
-            contentEditable={
-              <ContentEditable
+            contentEditable={(
+              <div className="editor" ref={onRef}>
+                <ContentEditable
                 className={styles.EdInput}
                 aria-placeholder={'Enter some text...'}
                 placeholder={<div className={styles.EdPlaceholder}>Просто хрень...</div>}
               />
+              </div>
+            )
+             
             }
             ErrorBoundary={LexicalErrorBoundary}
           />
           <HistoryPlugin />
           <AutoFocusPlugin />
-          <TreeViewPlugin />
+          
+          <TablePlugin />
+          <TableCellResizer />
+          {floatingAnchorElem && (
+            <>
+              <TableCellActionMenuPlugin
+                anchorElem={floatingAnchorElem}
+                cellMerge={true}
+              />
+            </>
+          )}
         </div>
       </div>
     </LexicalComposer>
