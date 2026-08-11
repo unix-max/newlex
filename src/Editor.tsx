@@ -15,6 +15,7 @@ import {TablePlugin} from '@lexical/react/LexicalTablePlugin';
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
 import TableCellResizer from './plugins/TableCellResizer';
 import TableCellActionMenuPlugin from './plugins/TableActionMenuPlugin';
+import { MySavePlugin } from './plugins/MySavePlugin';
 import EdTheme from'./themes/EdTheme'
 import styles from './editor.module.css'
 
@@ -76,6 +77,7 @@ export function Editor() {
           )}
         </div>
       </div>
+      <MySavePlugin />
     </LexicalComposer>
   );
 }
