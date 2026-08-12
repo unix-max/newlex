@@ -12,7 +12,10 @@ import { ParagraphNode, TextNode } from 'lexical';
 import { MyTagNode } from './nodes/MyTagNode';
 import { TestReactNode } from '@/nodes/TestReactNode'
 import {TablePlugin} from '@lexical/react/LexicalTablePlugin';
-import { TableCellNode, TableNode, TableRowNode } from '@lexical/table';
+import {  TableNode, TableRowNode,
+  // TableCellNode
+  } from '@lexical/table';
+import { TableCellNode } from './nodes/LexicalTableCellNode';
 import TableCellResizer from './plugins/TableCellResizer';
 import TableCellActionMenuPlugin from './plugins/TableActionMenuPlugin';
 import { MySavePlugin } from './plugins/MySavePlugin';
@@ -29,7 +32,8 @@ function onError(error: Error) {
 }
 const initialConfig = {
   namespace: 'MyEditor',
-  nodes: [ParagraphNode, TextNode, MyTagNode, TestReactNode, TableNode, TableRowNode, TableCellNode ],
+  nodes: [ParagraphNode, TextNode, MyTagNode, 
+    TestReactNode, TableNode, TableRowNode, TableCellNode ],
   theme: EdTheme,
   onError,
  };
